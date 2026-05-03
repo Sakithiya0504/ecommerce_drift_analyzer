@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Product Insights - {{ dataset_id }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+  {% include "pages/dashboard_tabs.html" %}
+  {% include "pages/story_flow.html" %}
+  {% include "pages/product_insights.html" %}
+</div>
+{% endblock %}

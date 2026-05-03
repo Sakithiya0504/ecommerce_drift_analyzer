@@ -1,0 +1,137 @@
+<div class="card p-4 mb-4">
+  <h4>Data Dictionary</h4>
+  <p class="text-muted">
+    This section explains the meaning of key variables and metrics used in the system.
+  </p>
+</div>
+
+<!-- BASIC DATA -->
+<div class="card p-4 mb-4">
+  <h5>1. Input Data Fields</h5>
+
+  <ul>
+    <li><b>Customer ID:</b> Unique identifier for each customer</li>
+    <li><b>Invoice:</b> Transaction ID</li>
+    <li><b>Invoice Date:</b> Date of purchase</li>
+    <li><b>Quantity:</b> Number of items purchased</li>
+    <li><b>Price:</b> Price per item</li>
+    <li><b>Product ID (StockCode):</b> Unique identifier for each product</li>
+    <li><b>Description:</b> Name or description of the product</li>
+    <li><b>Total Price:</b> Quantity × Price</li>
+  </ul>
+</div>
+
+<!-- RFM -->
+<div class="card p-4 mb-4">
+  <h5>2. RFM Metrics</h5>
+
+  <ul>
+    <li><b>Recency (R):</b> Number of days since last purchase</li>
+    <li><b>Frequency (F):</b> Total number of transactions</li>
+    <li><b>Monetary (M):</b> Total amount spent by customer</li>
+  </ul>
+
+  <p><b>Why it matters:</b></p>
+  <ul>
+    <li>Helps identify active vs inactive customers</li>
+    <li>Detects high-value vs low-value users</li>
+  </ul>
+</div>
+
+<!-- SEGMENTS -->
+<div class="card p-4 mb-4">
+  <h5>3. Customer Segments</h5>
+
+  <p>
+    Customers are grouped using K-Means clustering based on RFM values.
+  </p>
+
+  <ul>
+    <li><b>VIP / High Value:</b> High spending and frequent customers</li>
+    <li><b>Regular:</b> Moderate engagement customers</li>
+    <li><b>Inactive / Churn Risk:</b> Low engagement customers</li>
+  </ul>
+
+  <p><b>Why it matters:</b></p>
+  <ul>
+    <li>Helps target marketing strategies</li>
+    <li>Identifies at-risk customers</li>
+  </ul>
+</div>
+
+<!-- DRIFT -->
+<div class="card p-4 mb-4">
+  <h5>4. Drift Score</h5>
+
+  <p>
+    Drift Score measures how much customer behavior has changed between two time periods.
+  </p>
+
+  <p><b>Based on:</b></p>
+  <ul>
+    <li>Change in segment distribution</li>
+    <li>Change in RFM values</li>
+  </ul>
+
+  <p><b>Interpretation:</b></p>
+  <ul>
+    <li>Low Drift → Stable customer behavior</li>
+    <li>Moderate Drift → Noticeable changes</li>
+    <li>High Drift → Significant behavioral shift</li>
+  </ul>
+</div>
+
+<!-- PRIORITY -->
+<div class="card p-4 mb-4">
+  <h5>5. Priority Score</h5>
+
+  <p>
+    Priority Score indicates how urgent it is to take action on a segment.
+  </p>
+
+  <p><b>Based on:</b></p>
+  <ul>
+    <li>Drift severity</li>
+    <li>Revenue impact</li>
+  </ul>
+
+  <p><b>Interpretation:</b></p>
+  <ul>
+    <li>Low → Monitor</li>
+    <li>Moderate → Consider action</li>
+    <li>High → Immediate action needed</li>
+  </ul>
+</div>
+
+<!-- ALERTS -->
+<div class="card p-4 mb-4">
+  <h5>6. Alerts</h5>
+
+  <ul>
+    <li><b>High Drift Alert:</b> Triggered when drift exceeds threshold</li>
+    <li><b>Early Warning:</b> Triggered when drift increases consecutively over time</li>
+  </ul>
+
+  <p><b>Why it matters:</b></p>
+  <ul>
+    <li>Helps detect problems early</li>
+    <li>Supports proactive decision-making</li>
+  </ul>
+</div>
+
+<!-- FORECAST -->
+<div class="card p-4 mb-4">
+  <h5>7. Forecast Metrics</h5>
+
+  <ul>
+    <li><b>Predicted Drift Score:</b> Estimated next drift value</li>
+    <li><b>Forecast Risk:</b> Expected risk level (Low, Moderate, High)</li>
+    <li><b>Forecast Confidence:</b> Reliability based on available data points</li>
+  </ul>
+
+  <p><b>Why it matters:</b></p>
+  <ul>
+    <li>Helps businesses prepare in advance</li>
+    <li>Supports planning and decision-making</li>
+  </ul>
+</div>

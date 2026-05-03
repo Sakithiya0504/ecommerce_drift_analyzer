@@ -1,0 +1,46 @@
+<div class="dashboard-card mb-4">
+  <div class="d-flex flex-wrap gap-2 align-items-center justify-content-between">
+    <div class="d-flex flex-wrap gap-2">
+      <a class="btn {% if active_page == 'overview' %}btn-primary{% else %}dashboard-btn-outline{% endif %} btn-sm"
+         href="{{ url_for('dashboard', dataset_id=dataset_id) }}">
+        Overview
+      </a>
+
+      <a class="btn {% if active_page == 'drift' %}btn-primary{% else %}dashboard-btn-outline{% endif %} btn-sm"
+         href="{{ url_for('dashboard_drift', dataset_id=dataset_id) }}">
+        Detect & Explain
+      </a>
+
+      <a class="btn {% if active_page == 'strategy' %}btn-primary{% else %}dashboard-btn-outline{% endif %} btn-sm"
+         href="{{ url_for('dashboard_strategy', dataset_id=dataset_id) }}">
+        Decide
+      </a>
+
+      <a class="btn {% if active_page == 'products' %}btn-primary{% else %}dashboard-btn-outline{% endif %} btn-sm"
+         href="{{ url_for('dashboard_products', dataset_id=dataset_id) }}">
+        Product Support
+      </a>
+
+      <a class="btn {% if active_page == 'timeline' %}btn-primary{% else %}dashboard-btn-outline{% endif %} btn-sm"
+         href="{{ url_for('dashboard_timeline', dataset_id=dataset_id) }}">
+        Predict
+      </a>
+
+      <a class="btn {% if active_page == 'model' %}btn-primary{% else %}dashboard-btn-outline{% endif %} btn-sm"
+         href="{{ url_for('dashboard_model', dataset_id=dataset_id) }}">
+        Model Logic
+      </a>
+
+      <a class="btn {% if active_page == 'data_guide' %}btn-primary{% else %}dashboard-btn-outline{% endif %} btn-sm"
+         href="{{ url_for('dashboard_data_guide', dataset_id=dataset_id) }}">
+        Data Guide
+      </a>
+    </div>
+
+    <div class="mt-2 mt-md-0">
+      <a href="{{ url_for('new_analysis') }}" class="btn btn-warning btn-sm fw-semibold">
+        Start New Analysis
+      </a>
+    </div>
+  </div>
+</div>

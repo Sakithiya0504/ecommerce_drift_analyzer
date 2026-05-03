@@ -1,0 +1,174 @@
+{% extends "base.html" %}
+{% block title %}Overview - {{ dataset_id }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+  {% include "pages/dashboard_tabs.html" %}
+  {% include "pages/overview.html" %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  let segmentChartInstance;
+  let productDriftChartInstance;
+  let segmentShiftChartInstance;
+
+  function renderOverviewCharts() {
+    const colors = getChartThemeColors();
+
+    // ---------------- SEGMENT CHART ----------------
+    const segmentChartData = {{ chart_segments | safe }};
+    const segmentCtx = document.getElementById("segmentChart");
+
+    if (segmentCtx) {
+      if (segmentChartInstance) segmentChartInstance.destroy();
+
+      segmentChartInstance = new Chart(segmentCtx, {
+        type: "bar",
+        data: {
+          labels: segmentChartData.labels,
+          datasets: [{
+            label: "Customers",
+            data: segmentChartData.values,
+            borderWidth: 1,
+            backgroundColor: "rgba(54, 162, 235, 0.55)",
+            borderColor: "rgba(54, 162, 235, 1)"
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              labels: { color: colors.legendColor }
+            }
+          },
+          scales: {
+            x: {
+              ticks: { color: colors.textColor },
+              grid: { color: colors.gridColor }
+            },
+            y: {
+              beginAtZero: true,
+              ticks: { color: colors.textColor },
+              grid: { color: colors.gridColor }
+            }
+          }
+        }
+      });
+    }
+
+// ---------------- PRODUCT DRIFT CHART ----------------
+const productDriftLabels = {{ product_drift_chart.labels | tojson }};
+const productDriftChange = {{ product_drift_chart.change_values | tojson }};
+const productDriftCtx = document.getElementById("productDriftChart");
+
+if (productDriftCtx && productDriftLabels.length > 0) {
+  if (productDriftChartInstance) productDriftChartInstance.destroy();
+
+  productDriftChartInstance = new Chart(productDriftCtx, {
+    type: "bar",
+    data: {
+      labels: productDriftLabels.map(label => 
+        label.length > 18 ? label.substring(0, 18) + "..." : label
+      ),
+      datasets: [{
+        label: "Change",
+        data: productDriftChange,
+        backgroundColor: productDriftChange.map(v => v >= 0 ? "#198754" : "#dc3545")
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: {
+          labels: { color: colors.legendColor }
+        },
+        tooltip: {
+          callbacks: {
+            title: function(context) {
+              return productDriftLabels[context[0].dataIndex]; // full name on hover
+            }
+          }
+        }
+      },
+      scales: {
+        x: {
+          ticks: {
+            color: colors.textColor,
+            autoSkip: true,
+            maxTicksLimit: 6,
+            maxRotation: 30,
+            minRotation: 0
+          },
+          grid: { color: colors.gridColor }
+        },
+        y: {
+          beginAtZero: false,
+          ticks: { color: colors.textColor },
+          grid: { color: colors.gridColor }
+        }
+      }
+    }
+  });
+}
+
+    // ---------------- SEGMENT SHIFT CHART ----------------
+    const segmentShiftLabels = {{ segment_shift_chart.labels | tojson }};
+    const segmentShiftChanged = {{ segment_shift_chart.changed_values | tojson }};
+    const segmentShiftUnchanged = {{ segment_shift_chart.unchanged_values | tojson }};
+    const segmentShiftCtx = document.getElementById("segmentShiftChart");
+
+    if (segmentShiftCtx && segmentShiftLabels.length > 0) {
+      if (segmentShiftChartInstance) segmentShiftChartInstance.destroy();
+
+      segmentShiftChartInstance = new Chart(segmentShiftCtx, {
+        type: "bar",
+        data: {
+          labels: segmentShiftLabels,
+          datasets: [
+            {
+              label: "Changed",
+              data: segmentShiftChanged,
+              backgroundColor: "rgba(54, 162, 235, 0.65)"
+            },
+            {
+              label: "Unchanged",
+              data: segmentShiftUnchanged,
+              backgroundColor: "rgba(255, 99, 132, 0.45)"
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              labels: { color: colors.legendColor }
+            }
+          },
+          scales: {
+            x: {
+              ticks: { color: colors.textColor },
+              grid: { color: colors.gridColor }
+            },
+            y: {
+              beginAtZero: true,
+              ticks: {
+                color: colors.textColor,
+                stepSize: 1
+              },
+              grid: { color: colors.gridColor }
+            }
+          }
+        }
+      });
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", renderOverviewCharts);
+  window.addEventListener("themeChanged", renderOverviewCharts);
+</script>
+{% endblock %}

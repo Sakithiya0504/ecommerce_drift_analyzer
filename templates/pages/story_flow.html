@@ -1,0 +1,51 @@
+<div class="card bg-dark text-light p-3 mb-4">
+  <div class="d-flex flex-wrap gap-2 align-items-center justify-content-between">
+    <div class="fw-semibold">Decision Flow:</div>
+
+    <div class="d-flex flex-wrap gap-2">
+      <span class="badge
+        {% if active_page == 'overview' %}bg-primary
+        {% elif active_page in ['drift', 'strategy', 'products', 'timeline', 'model'] %}bg-success
+        {% else %}bg-secondary{% endif %} p-2">
+        1. Overview
+      </span>
+
+      <span class="badge
+        {% if active_page == 'drift' %}bg-primary
+        {% elif active_page in ['strategy', 'products', 'timeline'] %}bg-success
+        {% else %}bg-secondary{% endif %} p-2">
+        2. Detect
+      </span>
+
+      <span class="badge
+        {% if active_page == 'drift' %}bg-info text-dark
+        {% elif active_page in ['strategy', 'products', 'timeline'] %}bg-success
+        {% else %}bg-secondary{% endif %} p-2">
+        3. Explain
+      </span>
+
+      <span class="badge
+        {% if active_page == 'strategy' %}bg-primary
+        {% elif active_page in ['products', 'timeline'] %}bg-success
+        {% else %}bg-secondary{% endif %} p-2">
+        4. Decide
+      </span>
+
+      <span class="badge
+        {% if active_page == 'timeline' %}bg-primary
+        {% else %}bg-secondary{% endif %} p-2">
+        5. Predict
+      </span>
+      <span class="badge
+        {% if active_page == 'model' %}bg-primary
+        {% else %}bg-secondary{% endif %} p-2">
+        6. Model
+      </span>
+      <span class="badge
+        {% if active_page == 'data_guide' %}bg-primary
+        {% else %}bg-secondary{% endif %} p-2">
+        7. Data
+      </span>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,192 @@
+{% if has_product_preferences %}
+<div class="dashboard-card mb-4">
+  <h4 class="chart-title">Support Insights</h4>
+  <p class="section-subtext mb-2">
+    This page supports business interpretation by showing which products are most important within each customer segment.
+  </p>
+  <p class="section-subtext mb-2">
+    The results are grouped by purchase volume, revenue, and average unit price to reveal different patterns of customer preference and value.
+  </p>
+  <p class="section-subtext mb-0">
+    In short: this page helps connect customer behavior drift with product-level business meaning.
+  </p>
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-12">
+    <div class="chart-card h-100">
+
+      <h4 class="chart-title mb-4">Top Products by Purchase Volume</h4>
+      <div class="row g-4">
+        {% for segment, rows in segment_product_volume_map.items() %}
+        <div class="col-lg-6">
+          <div class="inner-panel h-100 p-3">
+            <h5 class="mb-3">{{ segment }}</h5>
+            <div class="premium-table-wrap table-responsive">
+              <table class="table table-sm align-middle mb-0">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th style="white-space: nowrap;">Product ID</th>
+                    <th>Description</th>
+                    <th class="text-end">Qty</th>
+                    <th class="text-end">Revenue</th>
+                    <th class="text-end">Customers</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for row in rows %}
+                  <tr>
+                    <td>{{ loop.index }}</td>
+                    <td>{{ row.StockCode }}</td>
+                    <td style="max-width: 180px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                      {{ row.Description }}
+                    </td>
+                    <td class="text-end">{{ row.total_quantity }}</td>
+                    <td class="text-end">{{ "%.2f"|format(row.total_revenue) }}</td>
+                    <td class="text-end">{{ row.unique_customers }}</td>
+                  </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+
+            {% if weak_product_signal %}
+            <div class="mt-2 small insight-note text-warning-emphasis">
+              Top product contributes {{ rows[0].total_quantity }} units → weak product preference signal in this segment.
+            </div>
+            {% else %}
+            <div class="mt-2 small insight-note text-info-emphasis">
+              Top product contributes {{ rows[0].total_quantity }} units → indicates strong preference in this segment.
+            </div>
+            {% endif %}
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+
+      <hr class="my-4">
+
+      <h4 class="chart-title mb-4">Top Products by Revenue</h4>
+      <div class="row g-4">
+        {% for segment, rows in segment_product_revenue_map.items() %}
+        <div class="col-lg-6">
+          <div class="inner-panel h-100 p-3">
+            <h5 class="mb-3">{{ segment }}</h5>
+            <div class="premium-table-wrap table-responsive">
+              <table class="table table-sm align-middle mb-0">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th style="white-space: nowrap;">Product ID</th>
+                    <th>Description</th>
+                    <th class="text-end">Revenue</th>
+                    <th class="text-end">Qty</th>
+                    <th class="text-end">Customers</th>
+                    <th class="text-end">Avg Price</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for row in rows %}
+                  <tr>
+                    <td>{{ loop.index }}</td>
+                    <td>{{ row.StockCode }}</td>
+                    <td style="max-width: 180px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                      {{ row.Description }}
+                    </td>
+                    <td class="text-end">{{ "%.2f"|format(row.total_revenue) }}</td>
+                    <td class="text-end">{{ row.total_quantity }}</td>
+                    <td class="text-end">{{ row.unique_customers }}</td>
+                    <td class="text-end">{{ "%.2f"|format(row.avg_unit_price) }}</td>
+                  </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+
+            {% if weak_product_signal %}
+            <div class="mt-2 small insight-note text-warning-emphasis">
+              Top product contributes {{ rows[0].total_quantity }} units → weak product preference signal in this segment.
+            </div>
+            {% else %}
+            <div class="mt-2 small insight-note text-info-emphasis">
+              Top product contributes {{ rows[0].total_quantity }} units → indicates strong preference in this segment.
+            </div>
+            {% endif %}
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+
+      <hr class="my-4">
+
+      <h4 class="chart-title mb-4">Top Products by Average Unit Price</h4>
+      <div class="row g-4">
+        {% for segment, rows in segment_product_avg_price_map.items() %}
+        <div class="col-lg-6">
+          <div class="inner-panel h-100 p-3">
+            <h5 class="mb-3">{{ segment }}</h5>
+            <div class="premium-table-wrap table-responsive">
+              <table class="table table-sm align-middle mb-0">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th style="white-space: nowrap;">Product ID</th>
+                    <th>Description</th>
+                    <th class="text-end">Avg Price</th>
+                    <th class="text-end">Revenue</th>
+                    <th class="text-end">Qty</th>
+                    <th class="text-end">Customers</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for row in rows %}
+                  <tr>
+                    <td>{{ loop.index }}</td>
+                    <td>{{ row.StockCode }}</td>
+                    <td style="max-width: 180px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                      {{ row.Description }}
+                    </td>
+                    <td class="text-end">{{ "%.2f"|format(row.avg_unit_price) }}</td>
+                    <td class="text-end">{{ "%.2f"|format(row.total_revenue) }}</td>
+                    <td class="text-end">{{ row.total_quantity }}</td>
+                    <td class="text-end">{{ row.unique_customers }}</td>
+                  </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+
+            {% if weak_product_signal %}
+            <div class="mt-2 small insight-note text-warning-emphasis">
+              Top product contributes {{ rows[0].total_quantity }} units → weak product preference signal in this segment.
+            </div>
+            {% else %}
+            <div class="mt-2 small insight-note text-info-emphasis">
+              Top product contributes {{ rows[0].total_quantity }} units → indicates strong preference in this segment.
+            </div>
+            {% endif %}
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+
+    </div>
+  </div>
+</div>
+{% else %}
+<div class="dashboard-card mb-4">
+  <h4 class="chart-title mb-3">Product Insights</h4>
+  {% if small_dataset %}
+    <div class="alert alert-warning mb-0">
+      Dataset is too small for reliable product preference interpretation.
+    </div>
+  {% elif weak_product_signal %}
+    <div class="alert alert-info mb-0">
+      Weak product preference signal
+    </div>
+  {% else %}
+    <div class="insight-note">No product preference data available.</div>
+  {% endif %}
+</div>
+{% endif %}

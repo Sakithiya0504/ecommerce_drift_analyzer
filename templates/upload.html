@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% block title %}Upload Dataset{% endblock %}
+
+{% block content %}
+<div class="row align-items-center g-4 py-4">
+  <div class="col-lg-6">
+    <div class="pe-lg-4">
+      <span class="mini-badge">🚀 Start New Analysis</span>
+      <h1 class="section-title mt-3 mb-3">
+        Upload your transaction dataset and uncover customer behavior drift.
+      </h1>
+      <p class="section-subtitle soft mb-4">
+        Begin a fresh analysis by uploading your CSV file. The system will segment customers,
+        compare baseline vs current behavior, identify drift patterns, and generate actionable business insights.
+      </p>
+
+      <div class="feature-chip">
+        <span class="feature-icon">1</span>
+        <div>
+          <div class="fw-bold">Upload Dataset</div>
+          <div class="soft small">Provide a valid transaction CSV with the required business fields.</div>
+        </div>
+      </div>
+
+      <div class="feature-chip">
+        <span class="feature-icon">2</span>
+        <div>
+          <div class="fw-bold">Run Analysis</div>
+          <div class="soft small">Generate segmentation, drift, priority, and strategy intelligence.</div>
+        </div>
+      </div>
+
+      <div class="feature-chip">
+        <span class="feature-icon">3</span>
+        <div>
+          <div class="fw-bold">Take Action</div>
+          <div class="soft small">Use results to explain customer change and support smarter business decisions.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="glass-card p-4 p-md-5">
+      <div class="mb-4">
+        <span class="mini-badge">📁 CSV Upload</span>
+        <h2 class="fw-bold mt-3 mb-2">Upload Transaction CSV</h2>
+        <p class="soft mb-0">
+          Upload a new dataset to begin a clean customer behavior drift analysis workflow.
+        </p>
+      </div>
+
+      <form action="/upload" method="POST" enctype="multipart/form-data">
+        <div class="upload-dropzone mb-4">
+          <div class="mb-3" style="font-size: 2rem;">⬆️</div>
+          <h5 class="fw-bold mb-2">Choose your dataset file</h5>
+          <p class="soft mb-3">Accepted format: <b>.CSV</b> only</p>
+          <input class="form-control" type="file" name="file" accept=".csv" required>
+        </div>
+
+        <button class="btn btn-primary w-100 py-3" type="submit">Upload & Analyze</button>
+      </form>
+
+      <hr class="divider-line my-4">
+
+      <div class="mb-3">
+        <h6 class="fw-bold mb-3">Required Columns</h6>
+        <div>
+          <span class="dataset-pill">Customer ID,</span>
+          <span class="dataset-pill">Invoice,</span>
+          <span class="dataset-pill">InvoiceDate,</span>
+          <span class="dataset-pill">Quantity,</span>
+          <span class="dataset-pill">Price,</span>
+          <span class="dataset-pill">ProductID,</span>
+          <span class="dataset-pill">Description</span>
+        </div>
+        <p class="soft small mt-3 mb-0">
+          <b>TotalPrice</b> will be automatically calculated if it is not available in the uploaded dataset.
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4 mt-2">
+  <div class="col-lg-4">
+    <div class="glass-card p-4 h-100">
+      <h5 class="fw-bold mb-3">📌 Core Outputs</h5>
+      <ul class="soft mb-0 ps-3">
+        <li class="mb-2">Customer Segments (RFM + KMeans)</li>
+        <li class="mb-2">Drift Score & Segment Shift</li>
+        <li class="mb-2">Priority Segment Identification</li>
+        <li class="mb-2">Strategy Recommendations</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="glass-card p-4 h-100">
+      <h5 class="fw-bold mb-3">📈 Visual Insights</h5>
+      <ul class="soft mb-0 ps-3">
+        <li class="mb-2">Segment Distribution Charts</li>
+        <li class="mb-2">Top Drifted Segment Analysis</li>
+        <li class="mb-2">Product Preference Comparisons</li>
+        <li class="mb-2">Timeline & Forecast Support</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="glass-card p-4 h-100">
+      <h5 class="fw-bold mb-3">⬇️ Downloadables</h5>
+      <ul class="soft mb-0 ps-3">
+        <li class="mb-2">Processed Segmentation CSV</li>
+        <li class="mb-2">Drift Report CSV</li>
+        <li class="mb-2">Elbow Method CSV</li>
+        <li class="mb-2">Business-Ready Analysis Outputs</li>
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}

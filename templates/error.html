@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Something Went Wrong{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+  <div class="card bg-dark text-light p-4 mx-auto" style="max-width: 760px;">
+    <h2 class="mb-3">Something Went Wrong</h2>
+
+    <p class="mb-3">
+      The system could not complete your request.
+    </p>
+
+    <div class="alert alert-danger mb-4" role="alert">
+      {{ message }}
+    </div>
+
+    <div class="card bg-secondary bg-opacity-25 text-light p-3 mb-4">
+      <h5 class="mb-2">What you can do next</h5>
+      <ul class="mb-0">
+        <li>Make sure your file is a valid CSV file</li>
+        <li>Check whether required columns are present</li>
+        <li>Remove empty or invalid rows if needed</li>
+        <li>Try uploading the file again</li>
+      </ul>
+    </div>
+
+    <div class="d-flex gap-2 flex-wrap">
+      <a href="{{ url_for('home') }}" class="btn btn-outline-light">Back to Upload</a>
+      {% if session.get("username") %}
+      <a href="{{ url_for('logout') }}" class="btn btn-danger">Logout</a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

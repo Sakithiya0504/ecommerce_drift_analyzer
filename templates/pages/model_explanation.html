@@ -1,0 +1,133 @@
+<div class="card p-4 mb-4">
+  <h4>Model Explanation</h4>
+  <p class="text-muted">
+    This system uses a combination of behavioral analytics and simple machine learning techniques to detect, explain, and predict customer behavior changes.
+  </p>
+</div>
+
+<!-- RFM -->
+<div class="card p-4 mb-4">
+  <h5>1. RFM (Recency, Frequency, Monetary)</h5>
+  <ul>
+    <li><b>Recency:</b> How recently a customer made a purchase</li>
+    <li><b>Frequency:</b> How often a customer purchases</li>
+    <li><b>Monetary:</b> How much the customer spends</li>
+  </ul>
+
+  <p>
+    RFM is used because it is a proven and widely accepted method in customer analytics.
+    It converts raw transaction data into meaningful behavioral signals.
+  </p>
+
+  <p><b>Why RFM?</b></p>
+  <ul>
+    <li>Simple and interpretable</li>
+    <li>Works well without complex training</li>
+    <li>Suitable for business decision-making</li>
+  </ul>
+
+  <p><b>Limitation:</b> It does not capture product preferences or customer intent.</p>
+</div>
+
+<!-- KMEANS -->
+<div class="card p-4 mb-4">
+  <h5>2. K-Means Clustering</h5>
+
+  <p>
+    K-Means groups customers into segments based on their RFM values.
+  </p>
+
+  <p><b>Why K-Means?</b></p>
+  <ul>
+    <li>Fast and efficient for large datasets</li>
+    <li>Easy to implement and understand</li>
+    <li>Works well with numerical features like RFM</li>
+  </ul>
+
+  <p><b>How clusters are chosen:</b></p>
+  <ul>
+    <li>Elbow method is used to find optimal number of clusters</li>
+  </ul>
+
+  <p><b>Limitation:</b></p>
+  <ul>
+    <li>Sensitive to outliers</li>
+    <li>Requires predefined number of clusters</li>
+  </ul>
+</div>
+
+<!-- DRIFT -->
+<div class="card p-4 mb-4">
+  <h5>3. Behavioral Drift Detection</h5>
+
+  <p>
+    Drift is calculated by comparing customer behavior between two time periods.
+  </p>
+
+  <p><b>What is measured:</b></p>
+  <ul>
+    <li>Change in segment distribution</li>
+    <li>Change in RFM values</li>
+  </ul>
+
+  <p><b>Why this approach?</b></p>
+  <ul>
+    <li>Captures both behavioral shift and segment movement</li>
+    <li>Easy to interpret for business users</li>
+  </ul>
+
+  <p><b>Limitation:</b></p>
+  <ul>
+    <li>Depends on data quality</li>
+    <li>Does not capture external factors (seasonality, market trends)</li>
+  </ul>
+</div>
+
+<!-- FORECAST -->
+<div class="card p-4 mb-4">
+  <h5>4. Drift Forecasting</h5>
+
+  <p>
+    A simple linear trend model is used to predict the next drift score.
+  </p>
+
+  <p><b>Why linear model?</b></p>
+  <ul>
+    <li>Easy to understand and explain</li>
+    <li>Works well for short-term trend estimation</li>
+    <li>No complex training required</li>
+  </ul>
+
+  <p><b>Limitation:</b></p>
+  <ul>
+    <li>Not suitable for long-term prediction</li>
+    <li>Assumes trend is consistent over time</li>
+  </ul>
+</div>
+
+<!-- BUSINESS INTERPRETATION -->
+<div class="card p-4 mb-4">
+  <h5>5. Rule-Based Business Interpretation</h5>
+
+  <p>
+    The system uses predefined rules to convert analytical results into business insights.
+  </p>
+
+  <ul>
+    <li>If drift is high → trigger alerts</li>
+    <li>If frequency drops → possible disengagement</li>
+    <li>If monetary decreases → revenue risk</li>
+  </ul>
+
+  <p><b>Why rule-based?</b></p>
+  <ul>
+    <li>Transparent and explainable</li>
+    <li>No need for training data</li>
+    <li>Easy to modify</li>
+  </ul>
+
+  <p><b>Limitation:</b></p>
+  <ul>
+    <li>Rules may not cover all scenarios</li>
+  </ul>
+</div>

@@ -1,0 +1,192 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - {{ dataset_id }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+
+  <ul class="nav nav-pills mb-4 flex-wrap gap-2">
+    <li class="nav-item"><a class="nav-link active" href="#overview">Overview</a></li>
+    <li class="nav-item"><a class="nav-link" href="#drift-analysis">Drift Analysis</a></li>
+    <li class="nav-item"><a class="nav-link" href="#strategy-analysis">Strategy Analysis</a></li>
+    <li class="nav-item"><a class="nav-link" href="#product-insights">Product Insights</a></li>
+    <li class="nav-item"><a class="nav-link" href="#timeline-forecast">Timeline & Forecast</a></li>
+  </ul>
+
+  <section id="overview">
+    {% include "pages/overview.html" %}
+  </section>
+
+  <section id="drift-analysis">
+    {% include "pages/drift_analysis.html" %}
+  </section>
+
+  <section id="strategy-analysis">
+    {% include "pages/strategy_analysis.html" %}
+  </section>
+
+  <section id="product-insights">
+    {% include "pages/product_insights.html" %}
+  </section>
+
+  <section id="timeline-forecast">
+    {% include "pages/timeline_forecast.html" %}
+  </section>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const segmentChartData = {{ chart_segments | safe }};
+  const elbowChartData = {{ chart_elbow | safe }};
+  const timelineChartData = {{ chart_timeline | safe }};
+
+  const segmentCtx = document.getElementById("segmentChart");
+  if (segmentCtx) {
+    new Chart(segmentCtx, {
+      type: "bar",
+      data: {
+        labels: segmentChartData.labels,
+        datasets: [{
+          label: "Customers",
+          data: segmentChartData.values,
+          borderWidth: 1
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { labels: { color: "#d9e2ef" } }
+        },
+        scales: {
+          x: {
+            ticks: { color: "#d9e2ef" },
+            grid: { color: "rgba(255,255,255,0.08)" }
+          },
+          y: {
+            beginAtZero: true,
+            ticks: { color: "#d9e2ef" },
+            grid: { color: "rgba(255,255,255,0.08)" }
+          }
+        }
+      }
+    });
+  }
+
+  const elbowCtx = document.getElementById("elbowChart");
+  if (elbowCtx) {
+    new Chart(elbowCtx, {
+      type: "line",
+      data: {
+        labels: elbowChartData.labels,
+        datasets: [{
+          label: "Inertia",
+          data: elbowChartData.values,
+          fill: false,
+          tension: 0.2,
+          borderWidth: 2,
+          pointRadius: 3
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { labels: { color: "#d9e2ef" } }
+        },
+        scales: {
+          x: {
+            ticks: { color: "#d9e2ef" },
+            grid: { color: "rgba(255,255,255,0.08)" }
+          },
+          y: {
+            beginAtZero: true,
+            ticks: { color: "#d9e2ef" },
+            grid: { color: "rgba(255,255,255,0.08)" }
+          }
+        }
+      }
+    });
+  }
+
+  const timelineCtx = document.getElementById("timelineChart");
+  if (timelineCtx) {
+    new Chart(timelineCtx, {
+      type: "line",
+      data: {
+        labels: timelineChartData.labels,
+        datasets: [
+          {
+            label: "Drift Score",
+            data: timelineChartData.drift_scores,
+            fill: false,
+            tension: 0.25,
+            borderWidth: 2,
+            pointRadius: 4
+          },
+          {
+            label: "Priority Score",
+            data: timelineChartData.priority_scores,
+            fill: false,
+            tension: 0.25,
+            borderWidth: 2,
+            pointRadius: 4,
+            yAxisID: "y1"
+          },
+          {
+            label: "High Drift Alert",
+            data: timelineChartData.high_drift_points,
+            type: "scatter",
+            pointRadius: 6,
+            pointHoverRadius: 7,
+            showLine: false
+          },
+          {
+            label: "Early Warning",
+            data: timelineChartData.early_warning_points,
+            type: "scatter",
+            pointRadius: 7,
+            pointHoverRadius: 8,
+            showLine: false
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { labels: { color: "#d9e2ef" } }
+        },
+        scales: {
+          x: {
+            ticks: { color: "#d9e2ef" },
+            grid: { color: "rgba(255,255,255,0.08)" }
+          },
+          y: {
+            beginAtZero: true,
+            ticks: { color: "#d9e2ef" },
+            grid: { color: "rgba(255,255,255,0.08)" },
+            title: {
+              display: true,
+              text: "Drift Score",
+              color: "#d9e2ef"
+            }
+          },
+          y1: {
+            beginAtZero: true,
+            position: "right",
+            ticks: { color: "#d9e2ef" },
+            grid: { drawOnChartArea: false },
+            title: {
+              display: true,
+              text: "Priority Score",
+              color: "#d9e2ef"
+            }
+          }
+        }
+      }
+    });
+  }
+</script>
+{% endblock %}

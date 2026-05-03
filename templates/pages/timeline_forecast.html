@@ -1,0 +1,164 @@
+{% if has_timeline %}
+<div class="dashboard-card mb-4">
+  <h4 class="chart-title">Predict</h4>
+  <p class="section-subtext mb-2">
+    This page tracks drift progression across multiple month-to-month periods instead of only one comparison.
+  </p>
+  <p class="section-subtext mb-2">
+    It highlights historical drift spikes, priority segment changes, and early warning signals over time.
+  </p>
+  <p class="section-subtext mb-2">
+    The forecast section uses a simple linear trend to estimate the next drift score from historical drift movement. This provides a practical short-term prediction for business monitoring, even though it is not an advanced machine learning forecast.
+  </p>
+  <p class="section-subtext mb-0">
+    In short: this page answers <b>what is likely to happen next</b> and <b>how confidently that forecast should be interpreted</b>.
+  </p>
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-12">
+    <div class="chart-card">
+      <h4 class="chart-title">Behavioral Drift Timeline</h4>
+
+      {% if small_dataset %}
+        <div class="alert alert-warning mb-0">
+          Dataset is too small for reliable timeline analysis. Results are suppressed to avoid misleading conclusions.
+        </div>
+      {% elif not has_meaningful_timeline %}
+        <div class="alert alert-info mb-0">
+          No behavioral drift trend detected
+        </div>
+      {% else %}
+        <div class="d-flex gap-2 flex-wrap mb-3">
+          <a class="btn dashboard-btn-outline btn-sm" href="{{ downloads.drift_timeline }}">
+            Download Drift Timeline
+          </a>
+          <a class="btn dashboard-btn-outline btn-sm" href="{{ downloads.forecast_summary }}">
+            Download Forecast Summary
+          </a>
+        </div>
+
+        <p class="insight-note mb-2">
+          This module tracks customer behavioral drift across consecutive monthly periods rather than only comparing the latest two months.
+        </p>
+        <p class="insight-note mb-4">{{ timeline_summary_text }}</p>
+
+        <div style="position: relative; height: 400px; width: 100%;" class="mb-4">
+          <canvas id="timelineChart"></canvas>
+        </div>
+
+        <div class="premium-table-wrap table-responsive">
+          <table class="table align-middle mb-0">
+            <thead>
+              <tr>
+                <th>Period</th>
+                <th class="text-end">Drift Score</th>
+                <th>Severity</th>
+                <th>Top Shift Segment</th>
+                <th class="text-end">Top Shift %</th>
+                <th>Priority Segment</th>
+                <th class="text-end">Priority Score</th>
+                <th>Urgency</th>
+                <th class="text-center">High Drift Alert</th>
+                <th class="text-center">Early Warning</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for row in timeline_rows %}
+              <tr>
+                <td>{{ row.period_label }}</td>
+                <td class="text-end">{{ "%.2f"|format(row.drift_score) }}</td>
+                <td>{{ row.drift_level }}</td>
+                <td>{{ row.top_shift_segment }}</td>
+                <td class="text-end">{{ "%.2f"|format(row.top_shift_value) }}</td>
+                <td>{{ row.priority_segment }}</td>
+                <td class="text-end">{{ "%.4f"|format(row.priority_score) }}</td>
+                <td>{{ row.urgency }}</td>
+                <td class="text-center">
+                  {% if row.high_drift_alert %}
+                    <span class="status-badge status-warning">Yes</span>
+                  {% else %}
+                    <span class="status-badge status-muted">No</span>
+                  {% endif %}
+                </td>
+                <td class="text-center">
+                  {% if row.early_warning %}
+                    <span class="status-badge status-danger">Yes</span>
+                  {% else %}
+                    <span class="status-badge status-muted">No</span>
+                  {% endif %}
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endif %}
+
+{% if forecast_available and has_meaningful_timeline and not small_dataset %}
+<div class="row g-4 mb-4">
+  <div class="col-12">
+    <div class="dashboard-card">
+      <h4 class="chart-title">Behavioral Drift Forecast</h4>
+
+      <p class="insight-note mb-2">
+        This module predicts the expected behavioral drift for the next period based on historical trend patterns.
+      </p>
+
+      <div class="forecast-metric">
+        Predicted Next Drift Score:
+        <span class="forecast-value">{{ predicted_drift }}</span>
+      </div>
+
+      <div class="forecast-risk mt-2">
+        Forecast Risk Level:
+        {% if forecast_risk == "High Risk" %}
+          <span class="text-danger"><b>{{ forecast_risk }}</b></span>
+        {% elif forecast_risk == "Moderate Risk" %}
+          <span class="text-warning"><b>{{ forecast_risk }}</b></span>
+        {% else %}
+          <span class="text-success"><b>{{ forecast_risk }}</b></span>
+        {% endif %}
+      </div>
+
+      <div class="mt-3">
+        <p class="mb-2">
+          <strong>Trend Confidence:</strong>
+          {% if forecast_confidence == "High" %}
+            <span class="text-success"><b>{{ forecast_confidence }}</b></span>
+          {% elif forecast_confidence == "Medium" %}
+            <span class="text-warning"><b>{{ forecast_confidence }}</b></span>
+          {% elif forecast_confidence == "Low" %}
+            <span class="text-danger"><b>{{ forecast_confidence }}</b></span>
+          {% else %}
+            <span class="text-danger"><b>{{ forecast_confidence }}</b></span>
+          {% endif %}
+        </p>
+
+        <p class="insight-note mb-2">{{ forecast_confidence_reason }}</p>
+
+        <p class="insight-note mb-0">
+          This forecast is a <b>directional estimate</b> based on a simple linear trend in historical drift scores. The confidence shown here refers to the stability of the observed trend, not to exact numerical accuracy.
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+{% if not has_timeline and not forecast_available %}
+<div class="dashboard-card mb-4">
+  <h4 class="chart-title">Timeline & Forecast</h4>
+  {% if small_dataset %}
+    <div class="alert alert-warning mb-0">
+      Dataset is too small for reliable timeline or forecast analysis.
+    </div>
+  {% else %}
+    <div class="insight-note">No behavioral drift trend detected.</div>
+  {% endif %}
+</div>
+{% endif %}

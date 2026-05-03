@@ -1,0 +1,254 @@
+<div class="mb-4 d-flex flex-wrap gap-3 align-items-center">
+  <div>
+    <span class="section-badge">📊 Executive Overview</span>
+    <h2 class="section-title mb-2">Results Dashboard</h2>
+    <p class="section-subtext mb-0">
+      Dataset: <b>{{ dataset_id }}</b> &nbsp;|&nbsp;
+      Baseline: <b>{{ baseline_month }}</b> → Current: <b>{{ current_month }}</b>
+    </p>
+  </div>
+
+  <div class="ms-auto d-flex gap-2 flex-wrap">
+    <a class="btn dashboard-btn-outline btn-sm" href="{{ downloads.segments }}">Segments</a>
+    <a class="btn dashboard-btn-outline btn-sm" href="{{ downloads.drift }}">Drift Report</a>
+    <a class="btn dashboard-btn-outline btn-sm" href="{{ downloads.elbow }}">Elbow Data</a>
+    <a class="btn dashboard-btn-outline btn-sm" href="{{ downloads.priority_segments }}">Priority Segments</a>
+    <a class="btn dashboard-btn-outline btn-sm" href="{{ downloads.product_preferences_volume }}">Product Volume</a>
+    <a class="btn dashboard-btn-outline btn-sm" href="{{ downloads.product_preferences_revenue }}">Product Revenue</a>
+    <a class="btn dashboard-btn-outline btn-sm" href="{{ downloads.product_preferences_avg_price }}">Avg Price</a>
+    <a class="btn dashboard-btn-outline btn-sm" href="{{ downloads.strategy_simulation }}">Strategy Simulation</a>
+    <a class="btn dashboard-btn-outline btn-sm" href="{{ downloads.best_strategies }}">Best Strategies</a>
+    <a class="btn dashboard-btn-outline btn-sm" href="{{ downloads.drift_timeline }}">Drift Timeline</a>
+    <a class="btn dashboard-btn-outline btn-sm" href="{{ downloads.business_report }}">Business Report</a>
+  </div>
+</div>
+
+<div class="dashboard-card mb-3">
+  <span class="section-badge">🧠 Decision Context</span>
+  <h3 class="chart-title">Project Decision Summary</h3>
+  <p class="section-subtext">
+    This dashboard summarizes how customer behavior changed between the selected baseline and current periods.
+    It highlights the overall drift severity, the segment with the largest redistribution, the segment requiring
+    the highest priority action, and the most relevant recommended business intervention.
+  </p>
+  <p class="section-subtext mb-0">
+    Use this page as the entry point before moving deeper into Detect, Explain, Decide, Product Support, and Predict.
+  </p>
+</div>
+
+<div class="dashboard-card mb-3">
+  <span class="section-badge">📅 Flexible Comparison</span>
+  <h3 class="chart-title">Custom Month Selection</h3>
+  <p class="section-subtext mb-4">
+    Choose any two available months from this dataset to compare customer behavior across a custom time period.
+  </p>
+
+  <form method="POST" action="{{ url_for('dashboard_custom_months', dataset_id=dataset_id) }}">
+    <div class="row g-3">
+      <div class="col-md-5">
+        <label class="form-label">Baseline Month</label>
+        <select name="baseline_month" class="form-select" required>
+          <option value="">Select baseline month</option>
+          {% for month in available_months %}
+            <option value="{{ month }}" {% if month == baseline_month %}selected{% endif %}>{{ month }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="col-md-5">
+        <label class="form-label">Current Month</label>
+        <select name="current_month" class="form-select" required>
+          <option value="">Select current month</option>
+          {% for month in available_months %}
+            <option value="{{ month }}" {% if month == current_month %}selected{% endif %}>{{ month }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="col-md-2 d-flex align-items-end">
+        <button type="submit" class="btn btn-primary w-100">Compare</button>
+      </div>
+    </div>
+  </form>
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-lg-3 col-md-6">
+    <div class="metric-card">
+      <div class="metric-label">Drift Severity</div>
+      <div class="metric-value-lg">{{ drift_level }}</div>
+      <p class="metric-note">Based on overall behavioral drift score.</p>
+    </div>
+  </div>
+
+  <div class="col-lg-3 col-md-6">
+    <div class="metric-card">
+      <div class="metric-label">Largest Segment Shift</div>
+      <div class="metric-value-lg">{{ top_shift_segment }}</div>
+      <p class="metric-note">{{ "%.2f"|format(top_shift_value) }}% redistribution change</p>
+    </div>
+  </div>
+
+  <div class="col-lg-3 col-md-6">
+    <div class="metric-card">
+      <div class="metric-label">Priority Action Segment</div>
+      <div class="metric-value-lg">{{ priority_action_segment }}</div>
+      <p class="metric-note">Urgency: <b>{{ priority_urgency_label }}</b></p>
+      <p class="metric-note mb-0">Priority score: {{ "%.4f"|format(priority_action_score) }}</p>
+
+      {% if priority_has_harmful_drift %}
+        <div class="mt-3 text-warning-emphasis fw-semibold">Harmful behavioral deterioration detected.</div>
+      {% else %}
+        <div class="mt-3 insight-note">Behavioral change detected, but no harmful drift is currently present.</div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="col-lg-3 col-md-6">
+    <div class="metric-card">
+      <div class="metric-label">Top VIP Revenue Product</div>
+      <div class="metric-value-lg overview-product-title" title="{{ vip_top_product }}">{{ vip_top_product }}</div>
+      <p class="metric-note">Highest revenue product for VIP segment.</p>
+    </div>
+  </div>
+</div>
+
+<div class="dashboard-card mb-3">
+  <span class="section-badge">✅ Recommended Decision</span>
+  <h4 class="chart-title mb-2">Recommended Action</h4>
+  <div class="recommended-action-text">{{ recommended_action }}</div>
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-lg-4">
+    <div class="metric-card h-100">
+      <div class="metric-label">Drift Score</div>
+      <div class="metric-value-xl">{{ "%.2f"|format(drift_score) }}</div>
+      <p class="metric-note">Higher score = bigger redistribution across customer segments.</p>
+      <div class="metric-legend">
+        <span class="legend-pill">Higher = more behavioral change</span>
+        <span class="legend-pill">Lower = more stable behavior</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-8">
+    <div class="chart-card h-100">
+      <h4 class="chart-title">Segment Distribution (Full Dataset)</h4>
+      <div style="position: relative; height: 320px; width: 100%;">
+        <canvas id="segmentChart"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-lg-4">
+    <div class="metric-card h-100">
+      <div class="metric-label">Product Drift Score</div>
+      <div class="metric-value-xl" style="font-size: 2.3rem;">{{ "%.3f"|format(product_drift_score) }}</div>
+      <p class="metric-note">
+        Higher score = bigger shift in product revenue distribution between selected months.
+      </p>
+      <div class="metric-legend">
+        <span class="legend-pill">Higher = stronger product preference shift</span>
+        <span class="legend-pill">Lower = more stable product mix</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-8">
+    <div class="chart-card h-100">
+      <h4 class="chart-title">Top Product Changes</h4>
+
+      {% if top_product_changes %}
+        <div class="premium-table-wrap table-responsive">
+          <table class="table align-middle mb-0">
+            <thead>
+              <tr>
+                <th>Product</th>
+                <th class="text-end">Baseline %</th>
+                <th class="text-end">Current %</th>
+                <th class="text-end">Change</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for row in top_product_changes %}
+              <tr>
+                <td style="max-width: 260px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="{{ row.product }}">
+                  {{ row.product }}
+                </td>
+                <td class="text-end">{{ "%.4f"|format(row.baseline_pct) }}</td>
+                <td class="text-end">{{ "%.4f"|format(row.current_pct) }}</td>
+                <td class="text-end">
+                  {% if row.change > 0 %}
+                    <span class="text-success fw-semibold">+{{ "%.4f"|format(row.change) }}</span>
+                  {% elif row.change < 0 %}
+                    <span class="text-danger fw-semibold">{{ "%.4f"|format(row.change) }}</span>
+                  {% else %}
+                    <span>{{ "%.4f"|format(row.change) }}</span>
+                  {% endif %}
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="alert alert-info mb-0">No product drift data available.</div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="chart-card mb-4">
+  <h4 class="chart-title">Product Drift Chart</h4>
+  {% if product_drift_chart and product_drift_chart.labels %}
+    <div style="position: relative; height: 360px; width: 100%;">
+      <canvas id="productDriftChart"></canvas>
+    </div>
+  {% else %}
+    <div class="alert alert-info mb-0">No product drift chart data available.</div>
+  {% endif %}
+</div>
+
+<div class="chart-card mb-4">
+  <h4 class="chart-title">Segment Product Shift</h4>
+
+  {% if segment_shift_rows %}
+    <div class="premium-table-wrap table-responsive">
+      <table class="table align-middle mb-0">
+        <thead>
+          <tr>
+            <th>Segment</th>
+            <th>Baseline Top Product</th>
+            <th>Current Top Product</th>
+            <th class="text-center">Changed?</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in segment_shift_rows %}
+          <tr>
+            <td>{{ row.segment }}</td>
+            <td style="max-width: 260px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="{{ row.baseline_top_product }}">
+              {{ row.baseline_top_product }}
+            </td>
+            <td style="max-width: 260px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="{{ row.current_top_product }}">
+              {{ row.current_top_product }}
+            </td>
+            <td class="text-center">
+              {% if row.changed == True %}
+                <span class="status-badge status-warning">Yes</span>
+              {% else %}
+                <span class="status-badge status-muted">No</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="alert alert-info mb-0">No segment-level product shift data available.</div>
+  {% endif %}
+</div>

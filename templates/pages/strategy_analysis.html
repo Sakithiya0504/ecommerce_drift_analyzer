@@ -1,0 +1,130 @@
+<div class="dashboard-card mb-4">
+  <h4 class="chart-title">Decide</h4>
+  <p class="section-subtext mb-2">
+    This page identifies which customer segment requires the most urgent business action.
+  </p>
+  <p class="section-subtext mb-2">
+    The priority ranking combines redistribution severity with harmful deterioration in Recency, Frequency, and Monetary behavior.
+  </p>
+  <p class="section-subtext mb-2">
+    The counterfactual strategy simulation then tests possible interventions and compares them based on expected impact, cost, and risk.
+  </p>
+  <p class="section-subtext mb-0">
+    In short: this page answers <b>what should the business do next</b>.
+  </p>
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-12">
+    <div class="chart-card h-100">
+      <h4 class="chart-title">Priority Segment Ranking</h4>
+      <p class="section-subtext mb-4">
+        This ranking combines normalized redistribution severity and harmful RFM deterioration to identify the most urgent business intervention target.
+      </p>
+      <div class="metric-legend mb-3">
+        <span class="legend-pill">Higher Priority Score = more urgent action needed</span>
+        <span class="legend-pill">Higher Severity = stronger harmful change</span>
+        <span class="legend-pill">Critical > Moderate > Low</span>
+      </div>
+      {% if small_dataset %}
+        <div class="alert alert-warning mb-0">
+          Dataset is too small for reliable strategy recommendation. Results are suppressed to avoid misleading conclusions.
+        </div>
+      {% elif no_strategy_needed %}
+        <div class="alert alert-info mb-0">
+          No meaningful behavioral change detected
+        </div>
+      {% elif priority_rows %}
+        <div class="premium-table-wrap table-responsive">
+          <table class="table align-middle mb-0">
+            <thead>
+              <tr>
+                <th>Segment</th>
+                <th class="text-end">% Change</th>
+                <th class="text-end">Redist. Severity</th>
+                <th class="text-end">Severity R</th>
+                <th class="text-end">Severity F</th>
+                <th class="text-end">Severity M</th>
+                <th class="text-end">Priority Score</th>
+                <th class="text-center">Urgency</th>
+                <th class="text-center">Harmful Drift?</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for row in priority_rows %}
+              <tr>
+                <td><b>{{ row.segment }}</b></td>
+                <td class="text-end">{{ "%.2f"|format(row.pct_change) }}</td>
+                <td class="text-end">{{ "%.4f"|format(row.redistribution_severity) }}</td>
+                <td class="text-end">{{ "%.4f"|format(row.severity_r) }}</td>
+                <td class="text-end">{{ "%.4f"|format(row.severity_f) }}</td>
+                <td class="text-end">{{ "%.4f"|format(row.severity_m) }}</td>
+                <td class="text-end"><b>{{ "%.4f"|format(row.priority_score) }}</b></td>
+                <td class="text-center">{{ row.urgency_label }}</td>
+                <td class="text-center">
+                  {% if row.has_harmful_drift %}
+                    Yes
+                  {% else %}
+                    No
+                  {% endif %}
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="insight-note">No priority ranking data available.</div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+{% if has_simulation and not no_strategy_needed and not small_dataset %}
+<div class="row g-4 mb-4">
+  <div class="col-12">
+    <div class="chart-card h-100">
+      <h4 class="chart-title">Counterfactual Strategy Simulation</h4>
+      <p class="section-subtext mb-4">
+        The table below shows the top simulated strategies for the priority action segment:
+        <b>{{ priority_action_segment }}</b>.
+      </p>
+
+      <div class="premium-table-wrap table-responsive">
+        <table class="table align-middle mb-0">
+          <thead>
+            <tr>
+              <th>Strategy</th>
+              <th>Objective</th>
+              <th>Cost</th>
+              <th>Risk</th>
+              <th class="text-end">Sim. Recency Δ</th>
+              <th class="text-end">Sim. Freq Δ</th>
+              <th class="text-end">Sim. Monetary Δ</th>
+              <th class="text-end">Weighted Impact</th>
+              <th class="text-end">Final Rank Score</th>
+              <th>Fit Note</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in simulation_rows %}
+            <tr {% if loop.first %}class="top-recommendation-row"{% endif %}>
+              <td>{{ row.strategy_name }}</td>
+              <td>{{ row.objective }}</td>
+              <td>{{ row.cost_level|title }}</td>
+              <td>{{ row.risk_level|title }}</td>
+              <td class="text-end">{{ "%.2f"|format(row.simulated_recency_change) }}</td>
+              <td class="text-end">{{ "%.2f"|format(row.simulated_frequency_change) }}</td>
+              <td class="text-end">{{ "%.2f"|format(row.simulated_monetary_change) }}</td>
+              <td class="text-end">{{ "%.4f"|format(row.impact_score) }}</td>
+              <td class="text-end"><b>{{ "%.4f"|format(row.recommendation_score) }}</b></td>
+              <td>{{ row.fit_note }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}

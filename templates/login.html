@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Login{% endblock %}
+
+{% block content %}
+<div class="row align-items-center min-vh-100 py-4">
+  <div class="col-lg-6 mb-5 mb-lg-0">
+    <div class="pe-lg-5">
+      <span class="mini-badge">📊 Behavioral Intelligence Platform</span>
+      <h1 class="section-title mt-3 mb-3">
+        Understand how customer behavior shifts over time.
+      </h1>
+      <p class="section-subtitle soft mb-4">
+        Sign in to analyze customer drift, compare behavioral segments, uncover product preference changes,
+        and generate business-ready insights from your transactional data.
+      </p>
+
+      <div class="feature-chip">
+        <span class="feature-icon">D</span>
+        <div>
+          <div class="fw-bold">Detect Drift</div>
+          <div class="soft small">Track meaningful movement in customer behavior across time periods.</div>
+        </div>
+      </div>
+
+      <div class="feature-chip">
+        <span class="feature-icon">E</span>
+        <div>
+          <div class="fw-bold">Explain Change</div>
+          <div class="soft small">Understand which segments, products, and RFM patterns are shifting.</div>
+        </div>
+      </div>
+
+      <div class="feature-chip">
+        <span class="feature-icon">P</span>
+        <div>
+          <div class="fw-bold">Predict Action</div>
+          <div class="soft small">Support better retention, targeting, and strategy decisions with analytics.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-5 offset-lg-1">
+    <div class="glass-card p-4 p-md-5">
+      <div class="mb-4">
+        <span class="mini-badge">🔐 Secure Access</span>
+        <h2 class="fw-bold mt-3 mb-2">Welcome back</h2>
+        <p class="soft mb-0">Login to continue your customer behavior analysis workflow.</p>
+      </div>
+
+      <form method="POST">
+        <div class="mb-3">
+          <label class="form-label">Email Address</label>
+          <input type="email" name="email" class="form-control" placeholder="Enter your email" required>
+        </div>
+
+        <div class="mb-4">
+          <label class="form-label">Password</label>
+          <input type="password" name="password" class="form-control" placeholder="Enter your password" required>
+        </div>
+
+        <button type="submit" class="btn btn-primary w-100 py-3">Login to Dashboard</button>
+      </form>
+
+      <p class="mt-4 mb-0 soft text-center">
+        Don’t have an account?
+        <a href="/register" class="fw-semibold">Create one here</a>
+      </p>
+    </div>
+  </div>
+</div>
+{% endblock %}

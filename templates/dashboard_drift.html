@@ -1,0 +1,167 @@
+{% extends "base.html" %}
+{% block title %}Drift Analysis - {{ dataset_id }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+  {% include "pages/dashboard_tabs.html" %}
+  {% include "pages/story_flow.html" %}
+  {% include "pages/drift_analysis.html" %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  let elbowChartInstance;
+  let driftChangeChartInstance;
+
+  function renderElbowChart() {
+    const elbowChartData = {{ chart_elbow | safe }};
+    const colors = getChartThemeColors();
+
+    const elbowCtx = document.getElementById("elbowChart");
+    if (!elbowCtx) return;
+
+    if (elbowChartInstance) {
+      elbowChartInstance.destroy();
+    }
+
+    elbowChartInstance = new Chart(elbowCtx, {
+      type: "line",
+      data: {
+        labels: elbowChartData.labels,
+        datasets: [{
+          label: "Inertia",
+          data: elbowChartData.values,
+          fill: false,
+          tension: 0.2,
+          borderWidth: 2,
+          pointRadius: 3,
+          borderColor: "#0d6efd",
+          backgroundColor: "#0d6efd"
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: {
+            labels: { color: colors.legendColor }
+          }
+        },
+        scales: {
+          x: {
+            ticks: { color: colors.textColor },
+            grid: { color: colors.gridColor }
+          },
+          y: {
+            beginAtZero: true,
+            ticks: { color: colors.textColor },
+            grid: { color: colors.gridColor }
+          }
+        }
+      }
+    });
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    renderElbowChart();
+    renderDriftChangeChart();
+  });
+  window.addEventListener("themeChanged", () => {
+    renderElbowChart();
+    renderDriftChangeChart();
+  });
+  function renderDriftChangeChart() {
+    const driftData = {{ chart_drift_distribution | safe }};
+    const ctx = document.getElementById("topDriftedSegmentsChart");
+
+    if (!ctx || !driftData) return;
+
+    if (driftChangeChartInstance) {
+      driftChangeChartInstance.destroy();
+    }
+
+    const colors = getChartThemeColors();
+
+    const labelsFull = driftData.labels || [];
+    const baselineValues = driftData.baseline_values || [];
+    const currentValues = driftData.current_values || [];
+
+    const labelsShort = labelsFull.map(label =>
+      label.length > 16 ? label.slice(0, 16) + "..." : label
+    );
+
+    driftChangeChartInstance = new Chart(ctx, {
+      type: "bar",
+      data: {
+        labels: labelsShort,
+        datasets: [
+          {
+            label: "Baseline %",
+            data: baselineValues,
+            backgroundColor: "rgba(59, 130, 246, 0.85)",
+            borderColor: "rgba(59, 130, 246, 1)",
+            borderWidth: 1,
+            borderRadius: 8,
+            maxBarThickness: 38
+          },
+          {
+            label: "Current %",
+            data: currentValues,
+            backgroundColor: "rgba(34, 197, 94, 0.85)",
+            borderColor: "rgba(34, 197, 94, 1)",
+            borderWidth: 1,
+            borderRadius: 8,
+            maxBarThickness: 38
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: {
+            display: true,
+            labels: {
+              color: colors.legendColor
+            }
+          },
+          tooltip: {
+            callbacks: {
+              title: function(context) {
+                return labelsFull[context[0].dataIndex];
+              },
+              label: function(context) {
+                return context.dataset.label + ": " + context.raw + "%";
+              }
+            }
+          }
+        },
+        scales: {
+          x: {
+            ticks: {
+              color: colors.textColor
+            },
+            grid: {
+              color: colors.gridColor
+            }
+          },
+          y: {
+            beginAtZero: true,
+            ticks: {
+              color: colors.textColor,
+              callback: function(value) {
+                return value + "%";
+              }
+            },
+            grid: {
+              color: colors.gridColor
+            }
+          }
+        }
+      }
+    });
+  }
+  
+</script>
+{% endblock %}

@@ -1,0 +1,745 @@
+<!doctype html>
+<html lang="en" data-bs-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Consumer Behavior Drift Analyzer{% endblock %}</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <style>
+    :root {
+      --bg-main: radial-gradient(circle at top left, rgba(59,130,246,0.18), transparent 28%),
+                 radial-gradient(circle at bottom right, rgba(34,211,238,0.18), transparent 22%),
+                 linear-gradient(135deg, #020817 0%, #020617 55%, #04122a 100%);
+      --surface: rgba(8, 15, 32, 0.82);
+      --surface-soft: rgba(255, 255, 255, 0.03);
+      --surface-strong: rgba(255, 255, 255, 0.06);
+      --border: rgba(255, 255, 255, 0.08);
+      --text-main: #f8fafc;
+      --text-soft: #cbd5e1;
+      --text-muted: #94a3b8;
+      --heading: #ffffff;
+      --primary-grad: linear-gradient(90deg, #3b82f6 0%, #22c1f1 100%);
+      --warning-grad: linear-gradient(90deg, #facc15 0%, #f59e0b 100%);
+      --shadow-soft: 0 10px 30px rgba(2, 6, 23, 0.28);
+      --shadow-strong: 0 16px 40px rgba(2, 6, 23, 0.34);
+      --input-bg: rgba(15, 23, 42, 0.75);
+      --input-border: rgba(255,255,255,0.08);
+      --table-row-dark: rgba(10, 18, 36, 0.72);
+      --table-head-dark: rgba(255, 255, 255, 0.08);
+    }
+
+    body.light-theme {
+      --bg-main: radial-gradient(circle at top left, rgba(59,130,246,0.16), transparent 28%),
+                 radial-gradient(circle at bottom right, rgba(34,211,238,0.18), transparent 22%),
+                 linear-gradient(135deg, #eaf2ff 0%, #f7fbff 55%, #edf7ff 100%);
+      --surface: rgba(255, 255, 255, 0.72);
+      --surface-soft: rgba(15, 23, 42, 0.03);
+      --surface-strong: rgba(15, 23, 42, 0.06);
+      --border: rgba(15, 23, 42, 0.08);
+      --text-main: #0f172a;
+      --text-soft: #334155;
+      --text-muted: #64748b;
+      --heading: #0f172a;
+      --shadow-soft: 0 10px 30px rgba(15, 23, 42, 0.08);
+      --shadow-strong: 0 18px 45px rgba(15, 23, 42, 0.10);
+      --input-bg: rgba(255, 255, 255, 0.86);
+      --input-border: rgba(15, 23, 42, 0.08);
+      --table-row-dark: rgba(255, 255, 255, 0.96);
+      --table-head-dark: rgba(15, 23, 42, 0.06);
+    }
+
+    html, body {
+      min-height: 100%;
+    }
+
+    body {
+      background: var(--bg-main);
+      color: var(--text-main);
+      font-family: Inter, "Segoe UI", Roboto, Arial, sans-serif;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    .app-shell {
+      min-height: 100vh;
+    }
+
+    .topbar {
+      background: rgba(255,255,255,0.82);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(15,23,42,0.06);
+      box-shadow: 0 6px 24px rgba(15,23,42,0.04);
+    }
+
+    body:not(.light-theme) .topbar {
+      background: rgba(3, 10, 24, 0.82);
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      box-shadow: 0 8px 30px rgba(2,6,23,0.22);
+    }
+
+    .brand {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--heading) !important;
+      text-decoration: none;
+      letter-spacing: -0.03em;
+    }
+
+    .soft {
+      color: var(--text-soft) !important;
+    }
+
+    .muted {
+      color: var(--text-muted) !important;
+    }
+
+    .page-wrap {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 14px 12px 40px;
+    }
+
+    .dashboard-card,
+    .metric-card,
+    .chart-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      box-shadow: var(--shadow-soft);
+      backdrop-filter: blur(10px);
+      color: var(--text-main);
+    }
+
+    .dashboard-card {
+      padding: 20px;
+    }
+
+    .metric-card {
+      padding: 20px;
+      height: 100%;
+    }
+
+    .chart-card {
+      padding: 18px;
+      height: 100%;
+    }
+
+    .section-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: rgba(59,130,246,0.12);
+      color: #7dd3fc;
+      border: 1px solid rgba(125,211,252,0.16);
+      font-size: 0.88rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    body.light-theme .section-badge {
+      background: rgba(59,130,246,0.10);
+      color: #38bdf8;
+      border: 1px solid rgba(56,189,248,0.18);
+    }
+
+    .section-title {
+      color: var(--heading);
+      font-size: 2.45rem;
+      font-weight: 800;
+      line-height: 1.1;
+      margin-bottom: 0.65rem;
+      letter-spacing: -0.04em;
+    }
+
+    .section-subtext,
+    .insight-note {
+      color: var(--text-soft);
+      font-size: 1.04rem;
+      line-height: 1.7;
+    }
+
+    .chart-title {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--heading);
+      margin-bottom: 14px;
+      letter-spacing: -0.03em;
+    }
+
+    .metric-label {
+      color: var(--text-soft);
+      font-size: 0.96rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .metric-value-lg {
+      color: var(--heading);
+      font-size: 2rem;
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: -0.04em;
+    }
+
+    .metric-value-xl {
+      color: var(--heading);
+      font-size: 3.2rem;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -0.05em;
+      margin-bottom: 8px;
+    }
+
+    .metric-note {
+      color: var(--text-soft);
+      font-size: 1rem;
+      line-height: 1.6;
+      margin-bottom: 0;
+    }
+
+    .dashboard-btn-outline {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      border-radius: 14px;
+      padding: 9px 14px;
+      font-weight: 700;
+      box-shadow: none;
+    }
+
+    .dashboard-btn-outline:hover {
+      background: var(--surface-soft);
+      color: var(--heading);
+      border-color: rgba(59,130,246,0.35);
+    }
+
+    .btn-primary {
+      background: var(--primary-grad);
+      border: none;
+      border-radius: 14px;
+      font-weight: 800;
+      box-shadow: 0 10px 24px rgba(34, 193, 241, 0.18);
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.03);
+    }
+
+    .btn-warning {
+      background: var(--warning-grad);
+      border: none;
+      color: #111827;
+      border-radius: 14px;
+      font-weight: 800;
+      box-shadow: 0 10px 24px rgba(245, 158, 11, 0.20);
+    }
+
+    .btn-danger {
+      border-radius: 14px;
+      font-weight: 800;
+    }
+
+    .btn,
+    .form-control,
+    .form-select {
+      transition: all 0.2s ease;
+    }
+
+    .form-control,
+    .form-select {
+      background: var(--input-bg);
+      border: 1px solid var(--input-border);
+      color: var(--text-main);
+      border-radius: 16px;
+      min-height: 48px;
+      box-shadow: none;
+    }
+
+    .form-control:focus,
+    .form-select:focus {
+      background: var(--input-bg);
+      color: var(--text-main);
+      border-color: rgba(59,130,246,0.45);
+      box-shadow: 0 0 0 0.2rem rgba(59,130,246,0.12);
+    }
+
+    .form-control::placeholder {
+      color: var(--text-muted);
+    }
+
+    .form-label {
+      color: var(--heading);
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .alert {
+      border-radius: 18px;
+      border: 1px solid transparent;
+    }
+
+    .premium-table-wrap {
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+    }
+
+    .premium-table-wrap .table {
+      margin-bottom: 0;
+      background: transparent !important;
+    }
+
+    .premium-table-wrap .table thead,
+    .premium-table-wrap .table tbody,
+    .premium-table-wrap .table tr,
+    .premium-table-wrap .table th,
+    .premium-table-wrap .table td {
+      background: transparent;
+    }
+
+    .premium-table-wrap .table thead th {
+      background: var(--table-head-dark) !important;
+      color: var(--heading) !important;
+      border-bottom: 1px solid var(--border) !important;
+      border-color: var(--border) !important;
+      font-weight: 700;
+      font-size: 0.95rem;
+      vertical-align: middle;
+    }
+
+    .premium-table-wrap .table tbody tr {
+      background: var(--table-row-dark) !important;
+    }
+
+    .premium-table-wrap .table tbody td {
+      background: var(--table-row-dark) !important;
+      color: var(--text-main) !important;
+      border-color: var(--border) !important;
+      vertical-align: middle;
+    }
+
+    .premium-table-wrap .table tbody tr:hover td {
+      background: var(--surface-strong) !important;
+    }
+
+    .premium-table-wrap .table td,
+    .premium-table-wrap .table th {
+      padding: 0.85rem 0.9rem;
+    }
+
+    .table {
+      --bs-table-bg: transparent;
+      --bs-table-color: var(--text-main);
+      --bs-table-border-color: var(--border);
+      --bs-table-striped-bg: transparent;
+      --bs-table-striped-color: var(--text-main);
+      --bs-table-hover-bg: transparent;
+      --bs-table-hover-color: var(--text-main);
+    }
+    .top-recommendation-row td {
+      background: rgba(59, 130, 246, 0.08) !important;
+    }
+
+    .premium-table-wrap.table-responsive {
+      overflow-x: auto;
+      scrollbar-width: thin;
+    }
+
+    .premium-table-wrap .table {
+      min-width: 720px;
+    }
+
+    .premium-table-wrap .table tbody td strong,
+    .premium-table-wrap .table tbody td b,
+    .premium-table-wrap .table thead th {
+      color: var(--heading) !important;
+    }
+
+    .premium-table-wrap .table tbody td,
+    .premium-table-wrap .table tbody td span,
+    .premium-table-wrap .table tbody td a {
+      color: var(--text-main) !important;
+    }
+
+    .premium-table-wrap .table tbody td.text-muted,
+    .premium-table-wrap .table tbody td .text-muted {
+      color: var(--text-muted) !important;
+    }
+
+    .dashboard-card .alert,
+    .chart-card .alert,
+    .metric-card .alert {
+      border-radius: 16px;
+    }
+
+    .inner-panel {
+      background: var(--panel, var(--surface));
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.02);
+    }
+
+    .insight-note {
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .text-warning-emphasis {
+      color: #d9a441 !important;
+    }
+
+    .text-info-emphasis {
+      color: #4b9fe6 !important;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 48px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+
+    .status-warning {
+      background: rgba(217, 164, 65, 0.16);
+      color: #d9a441 !important;
+      border: 1px solid rgba(217, 164, 65, 0.32);
+    }
+
+    .status-danger {
+      background: rgba(255, 92, 92, 0.16);
+      color: #ff6b6b !important;
+      border: 1px solid rgba(255, 92, 92, 0.32);
+    }
+
+    .status-muted {
+      background: rgba(160, 174, 192, 0.12);
+      color: var(--text-muted) !important;
+      border: 1px solid rgba(160, 174, 192, 0.22);
+    }
+
+    .forecast-metric {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--heading);
+    }
+
+    .forecast-value {
+      color: #4da3ff;
+    }
+
+    .forecast-risk {
+      font-size: 18px;
+      color: var(--text-main);
+    }
+  
+    .overview-product-title {
+      font-size: 1.55rem;
+      line-height: 1.35;
+      word-break: break-word;
+    }
+
+    .recommended-action-text {
+      font-size: 1.18rem;
+      line-height: 1.75;
+      font-weight: 600;
+      color: var(--heading);
+    }
+    .metric-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .legend-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text-soft);
+    }
+
+
+    .forecast-panel-note {
+      color: var(--text-soft);
+      line-height: 1.65;
+    }
+
+    .forecast-highlight {
+      font-weight: 800;
+      color: var(--heading);
+    }
+
+    .nav-link,
+    a {
+      text-decoration: none;
+    }
+
+    .auth-hero {
+      min-height: calc(100vh - 92px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 0;
+    }
+
+    .auth-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 28px;
+      align-items: center;
+    }
+
+    .auth-panel,
+    .auth-form-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      box-shadow: var(--shadow-strong);
+      backdrop-filter: blur(12px);
+    }
+
+    .auth-panel {
+      padding: 38px;
+    }
+
+    .auth-form-card {
+      padding: 38px;
+      max-width: 520px;
+      margin-left: auto;
+      width: 100%;
+    }
+
+    .feature-list {
+      display: grid;
+      gap: 14px;
+      margin-top: 26px;
+    }
+
+    .feature-item {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      padding: 16px 18px;
+      border-radius: 18px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+    }
+
+    .feature-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: var(--primary-grad);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .upload-dropzone {
+      border: 1.6px dashed var(--border);
+      border-radius: 24px;
+      padding: 30px 20px;
+      background: var(--surface-soft);
+      text-align: center;
+    }
+
+    .required-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      color: var(--text-soft);
+      font-weight: 700;
+      font-size: 0.9rem;
+      margin: 0 10px 10px 0;
+    }
+
+    .theme-toggle-btn {
+      min-width: 74px;
+      border-radius: 14px;
+      font-weight: 800;
+    }
+
+    .page-inner-spacer {
+      margin-top: 10px;
+    }
+
+    @media (max-width: 991px) {
+      .auth-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .auth-form-card {
+        margin-left: 0;
+      }
+
+      .section-title {
+        font-size: 2rem;
+      }
+
+      .metric-value-xl {
+        font-size: 2.6rem;
+      }
+
+      .page-wrap {
+        padding-left: 10px;
+        padding-right: 10px;
+      }
+    }
+
+    @media (max-width: 576px) {
+      .dashboard-card,
+      .metric-card,
+      .chart-card,
+      .auth-panel,
+      .auth-form-card {
+        padding: 18px;
+        border-radius: 22px;
+      }
+
+      .section-title {
+        font-size: 1.75rem;
+      }
+
+      .chart-title {
+        font-size: 1.2rem;
+      }
+
+      .brand {
+        font-size: 1.1rem;
+      }
+    }
+  </style>
+
+  {% block head_extra %}{% endblock %}
+</head>
+<body class="dark-theme">
+  <div class="app-shell">
+    <nav class="navbar navbar-expand-lg topbar">
+      <div class="container-fluid page-wrap py-2 d-flex align-items-center">
+        <a href="{{ url_for('new_analysis') if session.get('username') else url_for('login') }}" class="brand">
+          Consumer Behavior Drift Analyzer
+        </a>
+
+        <div class="ms-auto d-flex align-items-center gap-2 flex-wrap">
+          {% if session.get("username") %}
+            <span class="soft fw-semibold">Welcome, <b>{{ session.get("username") }}</b></span>
+
+            <button id="themeToggle" type="button" class="btn btn-outline-secondary btn-sm theme-toggle-btn">
+              🌙 Dark
+            </button>
+
+            <a class="btn btn-danger btn-sm px-3" href="{{ url_for('logout') }}">Logout</a>
+          {% else %}
+            <button id="themeToggle" type="button" class="btn btn-outline-secondary btn-sm theme-toggle-btn">
+              🌙 Dark
+            </button>
+
+            <a class="btn dashboard-btn-outline btn-sm px-3" href="{{ url_for('login') }}">Login</a>
+            <a class="btn btn-primary btn-sm px-3" href="{{ url_for('register') }}">Register</a>
+          {% endif %}
+        </div>
+      </div>
+    </nav>
+
+    <main class="page-wrap page-inner-spacer">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, message in messages %}
+            <div class="alert alert-{{ category }} alert-dismissible fade show mb-4" role="alert">
+              {{ message }}
+              <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script>
+    function applyChartDefaults() {
+      const isLight = document.body.classList.contains("light-theme");
+      Chart.defaults.color = isLight ? "#1a1a1a" : "#d9e2ef";
+      Chart.defaults.borderColor = isLight ? "rgba(0,0,0,0.12)" : "rgba(255,255,255,0.08)";
+    }
+
+    function getChartThemeColors() {
+      const isLight = document.body.classList.contains("light-theme");
+      return {
+        textColor: isLight ? "#1a1a1a" : "#d9e2ef",
+        legendColor: isLight ? "#1a1a1a" : "#d9e2ef",
+        gridColor: isLight ? "rgba(0,0,0,0.12)" : "rgba(255,255,255,0.08)"
+      };
+    }
+
+    document.addEventListener("DOMContentLoaded", function () {
+      const body = document.body;
+      const html = document.documentElement;
+      const toggle = document.getElementById("themeToggle");
+      const savedTheme = localStorage.getItem("theme") || "dark";
+
+      function updateThemeButton() {
+        if (!toggle) return;
+        if (body.classList.contains("light-theme")) {
+          toggle.innerHTML = "☀️ Light";
+        } else {
+          toggle.innerHTML = "🌙 Dark";
+        }
+      }
+
+      function applyTheme(theme) {
+        if (theme === "light") {
+          body.classList.add("light-theme");
+          body.classList.remove("dark-theme");
+          html.setAttribute("data-bs-theme", "light");
+        } else {
+          body.classList.add("dark-theme");
+          body.classList.remove("light-theme");
+          html.setAttribute("data-bs-theme", "dark");
+        }
+
+        localStorage.setItem("theme", theme);
+        updateThemeButton();
+        applyChartDefaults();
+        window.dispatchEvent(new Event("themeChanged"));
+      }
+
+      applyTheme(savedTheme);
+
+      if (toggle) {
+        toggle.addEventListener("click", function () {
+          const nextTheme = body.classList.contains("light-theme") ? "dark" : "light";
+          applyTheme(nextTheme);
+        });
+      }
+    });
+  </script>
+
+  {% block scripts %}{% endblock %}
+</body>
+</html>
